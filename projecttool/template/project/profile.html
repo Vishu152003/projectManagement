@@ -1,0 +1,313 @@
+{% extends 'project/base.html' %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card fade-in text-center">
+            <div class="card-body">
+                <div class="user-avatar mx-auto mb-3" style="width: 120px; height: 120px; font-size: 3rem; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); line-height: 120px;">
+                    {% if student.avatar %}
+                        <img src="{{ student.avatar.url }}" alt="{{ student.name }}" style="width:100%; height:100%; object-fit: cover; border-radius: 50%;">
+                    {% else %}
+                        {{ student.name.0|upper }}
+                    {% endif %}
+                </div>
+                <h4 id="displayName">{{ student.name }}</h4>
+                <p class="text-muted">{{ student.enrollment }}</p>
+                <div class="d-flex justify-content-center mb-3">
+                    <span class="badge bg-primary me-1">Student</span>
+                    <span class="badge bg-success">Active</span>
+                </div>
+                <div class="d-flex justify-content-center gap-2">
+                    <button class="btn btn-sm btn-outline-primary" id="editProfileBtn"><i class="fas fa-edit"></i> Edit</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card fade-in mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Skills</h5>
+            </div>
+            <div class="card-body">
+                <div id="skillsContainer" class="d-flex flex-wrap gap-2">
+                    {% for skill in student.skills %}
+                        <span class="badge bg-light text-dark skill-badge d-flex align-items-center gap-1" style="cursor: pointer;">
+                            {{ skill }} <span class="remove-skill" style="margin-left:4px;">&times;</span>
+                        </span>
+                    {% empty %}
+                        <span class="text-muted small">No skills added</span>
+                    {% endfor %}
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="addSkillBtn">+ Add</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card fade-in">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#about" role="tab">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#activity" role="tab">Activity</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#settings" role="tab">Settings</a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="card-body">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="about" role="tabpanel">
+                        <div id="profileView">
+                            <h5 class="card-title">Personal Information</h5>
+                            <div class="row mb-3">
+                                <div class="col-md-4"><strong>Full Name:</strong></div>
+                                <div class="col-md-8" id="displayNameField">{{ student.name }}</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4"><strong>Enrollment Number:</strong></div>
+                                <div class="col-md-8">{{ student.enrollment }}</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4"><strong>Email:</strong></div>
+                                <div class="col-md-8" id="displayEmail">{{ student.email|default:"Not provided" }}</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4"><strong>Phone:</strong></div>
+                                <div class="col-md-8" id="displayPhone">{{ student.phone|default:"Not provided" }}</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4"><strong>Department:</strong></div>
+                                <div class="col-md-8" id="displayDepartment">{{ student.department|default:"Not specified" }}</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-4"><strong>Year:</strong></div>
+                                <div class="col-md-8" id="displayYear">{{ student.year|default:"Not specified" }}</div>
+                            </div>
+                            <button class="btn btn-primary" id="editProfileBtn2"><i class="fas fa-edit me-2"></i>Edit Profile</button>
+                        </div>
+                        
+                        <div id="profileEdit" style="display: none;">
+                            <h5 class="card-title">Edit Personal Information</h5>
+                            <form id="profileEditForm" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label for="editName" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="editName" value="{{ student.name }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editEmail" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="editEmail" value="{{ student.email }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editPhone" class="form-label">Phone</label>
+                                    <input type="tel" class="form-control" id="editPhone" value="{{ student.phone|default:'' }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editDepartment" class="form-label">Department</label>
+                                    <input type="text" class="form-control" id="editDepartment" value="{{ student.department|default:'' }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editYear" class="form-label">Year</label>
+                                    <select class="form-select" id="editYear">
+                                        <option value="">Select Year</option>
+                                        <option value="1st Year" {% if student.year == "1st Year" %}selected{% endif %}>1st Year</option>
+                                        <option value="2nd Year" {% if student.year == "2nd Year" %}selected{% endif %}>2nd Year</option>
+                                        <option value="3rd Year" {% if student.year == "3rd Year" %}selected{% endif %}>3rd Year</option>
+                                        <option value="4th Year" {% if student.year == "4th Year" %}selected{% endif %}>4th Year</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="avatar_upload" class="form-label">Profile Picture</label>
+                                    <input type="file" class="form-control" id="avatar_upload" accept="image/*">
+                                </div>
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="emailNotificationsEdit" {% if student.email_notifications %}checked{% endif %}>
+                                    <label class="form-check-label" for="emailNotificationsEdit">Email notifications</label>
+                                </div>
+                                <input type="hidden" id="skills_json" value="">
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary" id="saveProfileBtn">Save Changes</button>
+                                    <button type="button" class="btn btn-secondary" id="cancelEditBtn">Cancel</button>
+                                </div>     
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="activity" role="tabpanel">
+                        <h5 class="card-title">Recent Activity</h5>
+                        <div class="timeline">
+                            {% for project in recent_projects %}
+                                <div class="activity-item d-flex mb-3">
+                                    <div class="activity-icon bg-primary text-white rounded-circle p-2 me-3">
+                                        <i class="fas fa-folder-plus"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Created project "{{ project.title }}"</h6>
+                                        <small class="text-muted">{{ project.id }} days ago</small>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <p class="text-muted">No recent projects.</p>
+                            {% endfor %}
+                            {% for task in recent_tasks %}
+                                <div class="activity-item d-flex mb-3">
+                                    <div class="activity-icon bg-success text-white rounded-circle p-2 me-3">
+                                        <i class="fas fa-tasks"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Added task "{{ task.title }}" to project</h6>
+                                        <small class="text-muted">{{ task.created_at|timesince }} ago</small>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <p class="text-muted">No recent tasks.</p>
+                            {% endfor %}
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h3>{{ total_projects }}</h3>
+                                            <p>Total Projects</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h3>{{ completed_projects }}</h3>
+                                            <p>Completed</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="settings" role="tabpanel">
+                        <h5 class="card-title">Account Settings</h5>
+                        <form id="settingsForm">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="bio" class="form-label">Bio</label>
+                                <textarea class="form-control" id="bio" rows="3">{{ student.bio|default:"" }}</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="new_password" class="form-label">New Password (leave blank to keep current)</label>
+                                <input type="password" class="form-control" id="new_password">
+                            </div>
+                            <div class="mb-3">
+                                <label for="confirm_password" class="form-label">Confirm Password</label>
+                                <input type="password" class="form-control" id="confirm_password">
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="emailNotifications" {% if student.email_notifications %}checked{% endif %}>
+                                <label class="form-check-label" for="emailNotifications">Email notifications</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Settings</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Edit toggle
+    document.querySelectorAll('#editProfileBtn, #editProfileBtn2').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('profileView').style.display = 'none';
+            document.getElementById('profileEdit').style.display = 'block';
+            // Populate edit fields from display
+            document.getElementById('editName').value = document.getElementById('displayNameField').textContent.trim();
+            document.getElementById('editEmail').value = document.getElementById('displayEmail').textContent.trim() !== 'Not provided' ? document.getElementById('displayEmail').textContent.trim() : '';
+            // ... similar for others
+        });
+    });
+    
+    document.getElementById('cancelEditBtn').addEventListener('click', () => {
+        document.getElementById('profileView').style.display = 'block';
+        document.getElementById('profileEdit').style.display = 'none';
+    });
+
+    // Skills
+    const addSkillBtn = document.getElementById('addSkillBtn');
+    const skillsContainer = document.getElementById('skillsContainer');
+    
+    addSkillBtn.onclick = () => {
+        const skill = prompt("Enter skill:");
+        if (skill?.trim()) {
+            const badge = document.createElement('span');
+            badge.className = "badge bg-light text-dark skill-badge d-flex align-items-center gap-1";
+            badge.style.cursor = 'pointer';
+            badge.innerHTML = `${skill.trim()} <span class="remove-skill">&times;</span>`;
+            skillsContainer.insertBefore(badge, addSkillBtn);
+            skillsContainer.querySelector('.text-muted')?.remove();
+        }
+    };
+    
+    skillsContainer.onclick = (e) => {
+        if (e.target.classList.contains('remove-skill')) {
+            if (confirm('Remove skill?')) e.target.parentElement.remove();
+        }
+    };
+
+    // Profile edit AJAX (no redirect)
+    document.getElementById('profileEditForm').onsubmit = async (e) => {
+        e.preventDefault();
+        
+        const formData = new FormData(e.target);
+        const skills = Array.from(skillsContainer.querySelectorAll('.skill-badge')).map(b => b.textContent.replace(/×|&times;|\s*$/g, ''));
+        formData.set('skills', JSON.stringify(skills));
+        formData.append('name', document.getElementById('editName').value);
+        formData.append('email', document.getElementById('editEmail').value);
+        formData.append('phone', document.getElementById('editPhone').value);
+        formData.append('department', document.getElementById('editDepartment').value);
+        formData.append('year', document.getElementById('editYear').value);
+        formData.append('email_notifications', document.getElementById('emailNotificationsEdit').checked);
+        
+        try {
+            const response = await fetch('', { method: 'POST', body: formData });
+            const data = await response.json();
+            if (data.success) {
+                showNotification(data.message, 'success');
+                // Update display fields with new data
+                document.getElementById('displayNameField').textContent = data.student.name;
+                document.getElementById('displayEmail').textContent = data.student.email || 'Not provided';
+                document.getElementById('displayPhone').textContent = data.student.phone || 'Not provided';
+                document.getElementById('displayDepartment').textContent = data.student.department || 'Not specified';
+                document.getElementById('displayYear').textContent = data.student.year || 'Not specified';
+                document.getElementById('displayName').textContent = data.student.name;
+                // Toggle back to view
+                document.getElementById('profileView').style.display = 'block';
+                document.getElementById('profileEdit').style.display = 'none';
+            } else {
+                showNotification(data.error, 'danger');
+            }
+        } catch (error) {
+            showNotification('Save failed: ' + error, 'danger');
+        }
+    };
+
+    // Settings AJAX
+    document.getElementById('settingsForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const newPass = document.getElementById('new_password').value;
+        if (newPass && newPass !== document.getElementById('confirm_password').value) {
+            return showNotification('Passwords mismatch!', 'danger');
+        }
+        const formData = new FormData(e.target);
+        const response = await fetch('', { method: 'POST', body: formData });
+        const data = await response.json();
+        showNotification(data.success ? data.message : data.error, data.success ? 'success' : 'danger');
+    };
+</script>
+{% endblock %}

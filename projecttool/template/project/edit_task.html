@@ -1,0 +1,99 @@
+{% extends 'project/base.html' %}
+{% block title %}Edit Task{% endblock %}
+{% block page_title %}Edit Task{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card fade-in">
+            <div class="card-header bg-gradient text-white">
+                <h5 class="mb-0"><i class="fas fa-edit me-2"></i> Edit Task</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" id="editTaskForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="title" class="form-label">Task Title</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-check-square"></i></span>
+                            <input type="text" name="title" class="form-control" id="title" value="{{ task.title }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="description" class="form-label">Description</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-align-left"></i></span>
+                            <textarea name="description" class="form-control" id="description" rows="3">{{ task.description }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="due_date" class="form-label">Due Date</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                            <input type="date" name="due_date" class="form-control" id="due_date" value="{{ task.due_date|date:'Y-m-d' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="assigned_to" class="form-label">Assign To</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" name="assigned_to" class="form-control" id="assigned_to" value="{{ task.assigned_to }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Priority</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="priority" id="priority-low" value="low" {% if task.priority == 'low' %}checked{% endif %}>
+                            <label class="btn btn-outline-success" for="priority-low">Low</label>
+                            
+                            <input type="radio" class="btn-check" name="priority" id="priority-medium" value="medium" {% if task.priority == 'medium' %}checked{% endif %}>
+                            <label class="btn btn-outline-warning" for="priority-medium">Medium</label>
+                            
+                            <input type="radio" class="btn-check" name="priority" id="priority-high" value="high" {% if task.priority == 'high' %}checked{% endif %}>
+                            <label class="btn btn-outline-danger" for="priority-high">High</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="is_completed" id="isCompleted" {% if task.is_completed %}checked{% endif %}>
+                            <label class="form-check-label" for="isCompleted">Mark as completed</label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'project_details' project.id %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i> Back to Project
+                        </a>
+                        <div>
+                            <a href="{% url 'delete_task' task.id %}" class="btn btn-outline-danger me-2">
+                                <i class="fas fa-trash me-2"></i> Delete
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('editTaskForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        showNotification('Task updated successfully!', 'success');
+        
+        // Simulate form submission after showing notification
+        setTimeout(() => {
+            this.submit();
+        }, 1500);
+    });
+</script>
+{% endblock %}

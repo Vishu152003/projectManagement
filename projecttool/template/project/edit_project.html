@@ -1,0 +1,57 @@
+{% extends 'project/base.html' %}
+{% block title %}Edit Project{% endblock %}
+{% block page_title %}Edit Project{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Project Title -->
+            <input type="text" name="title" class="form-control mb-3"
+                   value="{{ project.title }}" placeholder="Project Title" required>
+
+            <!-- Project Description -->
+            <textarea name="description" class="form-control mb-3" rows="4"
+                      placeholder="Project Description">{{ project.description }}</textarea>
+
+            <!-- Project Category -->
+            <select name="category" class="form-control mb-3" required>
+                <option value="">Select Category</option>
+                {% for c in categories %}
+                <option value="{{ c }}" {% if project.category == c %}selected{% endif %}>
+                    {{ c }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <!-- Project Priority -->
+            <select name="priority" class="form-control mb-3" required>
+                <option value="">Select Priority</option>
+                {% for p in priorities %}
+                <option value="{{ p }}" {% if project.priority == p %}selected{% endif %}>
+                    {{ p }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <!-- Project Status -->
+            <select name="status" class="form-control mb-3" required>
+                <option value="">Select Status</option>
+                {% for s in statuses %}
+                <option value="{{ s }}" {% if project.status == s %}selected{% endif %}>
+                    {{ s }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <!-- Project Deadline -->
+            <input type="date" name="deadline" class="form-control mb-3"
+                   value="{{ project.deadline|date:'Y-m-d' }}">
+
+            <button class="btn btn-primary">Update Project</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

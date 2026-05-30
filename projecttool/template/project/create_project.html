@@ -1,0 +1,105 @@
+{% extends 'project/base.html' %}
+
+{% block title %}Create Project{% endblock %}
+{% block page_title %}Create New Project{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-folder-plus me-2"></i>
+                    Create New Project
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Project Title -->
+                    <div class="mb-3">
+                        <label class="form-label">Project Title</label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="4"></textarea>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="Personal">Personal</option>
+                            <option value="Work">Work</option>
+                            <option value="Education">Education</option>
+                            <option value="Hobby">Hobby</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Priority -->
+                    <!-- <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-select">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div> -->
+
+                    <div class="mb-4">
+    <label class="form-label">Priority</label>
+    <div class="btn-group w-100" role="group">
+
+        <input type="radio" class="btn-check" name="priority"
+               id="priority-low" value="Low" checked>
+        <label class="btn btn-outline-success" for="priority-low">Low</label>
+
+        <input type="radio" class="btn-check" name="priority"
+               id="priority-medium" value="Medium">
+        <label class="btn btn-outline-warning" for="priority-medium">Medium</label>
+
+        <input type="radio" class="btn-check" name="priority"
+               id="priority-high" value="High">
+        <label class="btn btn-outline-danger" for="priority-high">High</label>
+
+    </div>
+</div>
+
+                    <!-- Status -->
+                    <div class="mb-3">
+                        <label class="form-label">Project Status</label>
+                        <select name="status" class="form-select">
+                            <option value="Not Started" selected>Not Started</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+
+                    <!-- Deadline -->
+                    <div class="mb-3">
+                        <label class="form-label">Deadline (Optional)</label>
+                        <input type="date" name="deadline" class="form-control">
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                            Back
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            Create Project
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
